@@ -29,7 +29,7 @@ class IceEngine(private val adapter: ICEDecisionEngineDSS7EvaluationAdapter,
     private val km = knowledgeRepository.knowledgeModuleService.find(KMID)
 
     override fun evaluateRaw(vaccineReport: VaccineReport): MutableMap<String, MutableList<*>> {
-        log.info("Evaluating vaccines for Gender: {} and BirthDate: {}",vaccineReport.gender,vaccineReport.dateOfBirth)
+        log.info("Evaluating vaccine report with vaccine count:{} indicator count:{}", vaccineReport.vaccines.size, vaccineReport.indicators.size)
 
         val vmr = convertToIceModel(vaccineReport)
         val jaxb = unmarshal(vmr)

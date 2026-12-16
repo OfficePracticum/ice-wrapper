@@ -69,8 +69,8 @@ class OPEngine(
      */
     override fun evaluateRaw(vaccineReport: VaccineReport): MutableMap<String, MutableList<*>> {
         log.info(
-            "Evaluating vaccine report with vaccine count:{} indicator: {} for gender {} and birthdate:{}",
-            vaccineReport.vaccines.size, vaccineReport.indicators.size, vaccineReport.gender, vaccineReport.dateOfBirth
+            "Evaluating vaccine report with vaccine count:{} indicator count:{}",
+            vaccineReport.vaccines.size, vaccineReport.indicators.size
         )
 
         val namedObject = HashMap<String, Any>()
