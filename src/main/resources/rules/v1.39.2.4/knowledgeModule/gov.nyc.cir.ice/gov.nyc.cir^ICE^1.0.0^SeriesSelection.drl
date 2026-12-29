@@ -1429,6 +1429,17 @@ rule "SerieSelection(MenB): Select MenB FHbp series if at least 2 doses of CVX 1
     TargetSeries(this == $tsMenBFHbpSeries, isSeriesComplete() == false)
     // Only check for complete series that are vaccine-compatible (i.e., other MenBFHbpSeries, not MenB4C2DoseSeries with wrong vaccines)
     not TargetSeries(this != $tsMenBFHbpSeries, seriesRules.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", seriesRules.seriesName == "MenBFHbpSeries", isSeriesComplete() == true)
+    // Brands are not interchangeable; the most recent valid MenB dose determines the series.
+    // Skip FHbp only when a later valid CVX 163 dose ensures MenB 4C is selected.
+    // Otherwise, ICE may fail with "No series properly selected". Preserve existing behavior
+    // when no valid CVX 162 dose remains, including doses invalidated by postEvaluationCheck rules.
+    not (
+      $lastValid162 : TargetDose(associatedTargetSeries == $tsMenBFHbpSeries, vaccineComponent.cdsConceptName == "ICE162", isValid == true)
+      and not TargetDose(associatedTargetSeries == $tsMenBFHbpSeries, vaccineComponent.cdsConceptName == "ICE162", isValid == true, administrationDate > $lastValid162.administrationDate)
+      and TargetDose(associatedTargetSeries.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", vaccineComponent.cdsConceptName == "ICE163", isValid == true, administrationDate > $lastValid162.administrationDate)
+      and $latest163 : TargetDose(associatedTargetSeries.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", vaccineComponent.cdsConceptName == "ICE163")
+      and not TargetDose(associatedTargetSeries.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", administrationDate > $latest163.administrationDate)
+    )
   then
     String _RULENAME = kcontext.rule.name;
     ICELogicHelper.logDRLDebugMessage(_RULENAME, "SeriesSelection: TargetSeries " + $tsMenBFHbpSeries);
@@ -1461,6 +1472,17 @@ rule "SeriesSelection(MenB): Select MenB FHbp series if only one valid CVX 162 d
     TargetSeries(this == $tsMenBFHbpSeries, isSeriesComplete() == false)
     // Only check for complete series that are vaccine-compatible (i.e., other MenBFHbpSeries, not MenB4C2DoseSeries with wrong vaccines)
     not TargetSeries(this != $tsMenBFHbpSeries, seriesRules.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", seriesRules.seriesName == "MenBFHbpSeries", isSeriesComplete() == true)
+    // Brands are not interchangeable; the most recent valid MenB dose determines series selection.
+    // Skip FHbp only when a later valid CVX 163 dose ensures MenB 4C is selected; otherwise,
+    // ICE may fail with "No series properly selected". Preserve existing behavior when no valid
+    // CVX 162 dose remains, including doses invalidated by postEvaluationCheck rules.
+    not (
+      $lastValid162 : TargetDose(associatedTargetSeries == $tsMenBFHbpSeries, vaccineComponent.cdsConceptName == "ICE162", isValid == true)
+      and not TargetDose(associatedTargetSeries == $tsMenBFHbpSeries, vaccineComponent.cdsConceptName == "ICE162", isValid == true, administrationDate > $lastValid162.administrationDate)
+      and TargetDose(associatedTargetSeries.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", vaccineComponent.cdsConceptName == "ICE163", isValid == true, administrationDate > $lastValid162.administrationDate)
+      and $latest163 : TargetDose(associatedTargetSeries.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", vaccineComponent.cdsConceptName == "ICE163")
+      and not TargetDose(associatedTargetSeries.vaccineGroup == "VACCINE_GROUP_CONCEPT.835", administrationDate > $latest163.administrationDate)
+    )
   then
     String _RULENAME = kcontext.rule.name;
     ICELogicHelper.logDRLDebugMessage(_RULENAME, "SeriesSelection: TargetSeries " + $tsMenBFHbpSeries);
